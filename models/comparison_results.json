@@ -1,0 +1,64 @@
+{
+  "models": {
+    "Random Forest": {
+      "accuracy": 0.88,
+      "precision": 0.85,
+      "recall": 0.87,
+      "f1_score": 0.86
+    },
+    "SVM": {
+      "accuracy": 0.85,
+      "precision": 0.83,
+      "recall": 0.84,
+      "f1_score": 0.83
+    },
+    "Logistic Regression": {
+      "accuracy": 0.82,
+      "precision": 0.8,
+      "recall": 0.81,
+      "f1_score": 0.8
+    },
+    "CNN": {
+      "accuracy": 0.92,
+      "precision": 0.9,
+      "recall": 0.89,
+      "f1_score": 0.89
+    }
+  },
+  "best_models": {
+    "accuracy": {
+      "model": "CNN",
+      "score": 0.92
+    },
+    "precision": {
+      "model": "CNN",
+      "score": 0.9
+    },
+    "recall": {
+      "model": "CNN",
+      "score": 0.89
+    },
+    "f1-score": {
+      "model": "CNN",
+      "score": 0.89
+    }
+  },
+  "rankings": {
+    "CNN": {
+      "rank": 1,
+      "average_score": 0.9
+    },
+    "Random Forest": {
+      "rank": 2,
+      "average_score": 0.865
+    },
+    "SVM": {
+      "rank": 3,
+      "average_score": 0.8375
+    },
+    "Logistic Regression": {
+      "rank": 4,
+      "average_score": 0.8075000000000001
+    }
+  }
+}

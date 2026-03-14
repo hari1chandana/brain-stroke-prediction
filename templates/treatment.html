@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treatment Recommendations - Stroke Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>Stroke Prediction System</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/upload_scan">Scan Analysis</a></li>
+                <li><a href="/patient_details">Clinical Analysis</a></li>
+                <li><a href="/model_comparison">Model Comparison</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fas fa-pills"></i> Treatment Recommendations</h1>
+                <p>Personalized treatment plan and health management strategies</p>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating treatment recommendations...</p>
+            </div>
+
+            <!-- Treatment Content -->
+            <div id="treatmentContent" style="display: none;">
+                
+                <!-- Emergency Protocol (if stroke detected) -->
+                <div class="emergency-alert" id="emergencyAlert" style="display: none;">
+                    <div class="alert-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h2>EMERGENCY PROTOCOL - IMMEDIATE ACTION REQUIRED</h2>
+                    </div>
+                    <div class="alert-body">
+                        <h3>F.A.S.T. Recognition:</h3>
+                        <div class="fast-protocol">
+                            <div class="fast-item">
+                                <strong>F - Face:</strong> Does one side droop?
+                            </div>
+                            <div class="fast-item">
+                                <strong>A - Arms:</strong> Is one arm weak or numb?
+                            </div>
+                            <div class="fast-item">
+                                <strong>S - Speech:</strong> Is speech slurred?
+                            </div>
+                            <div class="fast-item">
+                                <strong>T - Time:</strong> Call 911 IMMEDIATELY!
+                            </div>
+                        </div>
+                        <div class="immediate-actions" id="immediateActions"></div>
+                    </div>
+                </div>
+
+                <!-- Treatment Sections -->
+                <div class="treatment-grid">
+                    
+                    <!-- Medications -->
+                    <div class="treatment-card">
+                        <div class="card-header">
+                            <i class="fas fa-pills"></i>
+                            <h3>Recommended Medications</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="medicationsList" class="treatment-list">
+                                <!-- Populated by JavaScript -->
+                            </ul>
+                            <div class="card-note">
+                                <i class="fas fa-info-circle"></i>
+                                <p>Always consult with your physician before starting any medication.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle Modifications -->
+                    <div class="treatment-card">
+                        <div class="card-header">
+                            <i class="fas fa-running"></i>
+                            <h3>Lifestyle Modifications</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="lifestyleList" class="treatment-list">
+                                <!-- Populated by JavaScript -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Monitoring Requirements -->
+                    <div class="treatment-card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Monitoring Requirements</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="monitoringList" class="treatment-list">
+                                <!-- Populated by JavaScript -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Follow-up Care -->
+                    <div class="treatment-card">
+                        <div class="card-header">
+                            <i class="fas fa-hospital"></i>
+                            <h3>Follow-up Care</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="followupList" class="treatment-list">
+                                <!-- Populated by JavaScript -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Rehabilitation (if applicable) -->
+                    <div class="treatment-card" id="rehabilitationCard" style="display: none;">
+                        <div class="card-header">
+                            <i class="fas fa-wheelchair"></i>
+                            <h3>Rehabilitation Programs</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="rehabilitationList" class="treatment-list">
+                                <!-- Populated by JavaScript -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prevention Plan -->
+                <div class="prevention-section">
+                    <h2><i class="fas fa-shield-alt"></i> Stroke Prevention Plan</h2>
+                    
+                    <div class="prevention-grid">
+                        <!-- Diet Recommendations -->
+                        <div class="prevention-card">
+                            <h3><i class="fas fa-utensils"></i> Dietary Guidelines</h3>
+                            <div class="diet-columns">
+                                <div class="diet-column">
+                                    <h4 class="increase">Increase</h4>
+                                    <ul id="dietIncrease"></ul>
+                                </div>
+                                <div class="diet-column">
+                                    <h4 class="decrease">Decrease</h4>
+                                    <ul id="dietDecrease"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Exercise Plan -->
+                        <div class="prevention-card">
+                            <h3><i class="fas fa-dumbbell"></i> Exercise Recommendations</h3>
+                            <div class="exercise-section">
+                                <h4>Aerobic Activities</h4>
+                                <ul id="aerobicExercise"></ul>
+                                <h4>Strength Training</h4>
+                                <ul id="strengthExercise"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Stress Management -->
+                        <div class="prevention-card">
+                            <h3><i class="fas fa-spa"></i> Stress Management</h3>
+                            <ul id="stressManagement"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="disclaimer-box">
+                    <h3><i class="fas fa-exclamation-circle"></i> Important Disclaimer</h3>
+                    <p>
+                        This treatment recommendation is generated by AI analysis and is for informational 
+                        purposes only. It should NOT replace professional medical advice, diagnosis, or treatment. 
+                        Always seek the advice of your physician or qualified health provider with any questions 
+                        regarding a medical condition. In case of emergency, call 911 immediately.
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="downloadTreatmentPlan()">
+                        <i class="fas fa-download"></i> Download Treatment Plan
+                    </button>
+                    <button class="btn btn-primary" onclick="generateFullReport()">
+                        <i class="fas fa-file-pdf"></i> Generate Complete Report
+                    </button>
+                    <button class="btn btn-info" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='/'">
+                        <i class="fas fa-home"></i> Return Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Brain Stroke Prediction System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            const clinicalResult = JSON.parse(sessionStorage.getItem('clinicalResult'));
+            const patientData = JSON.parse(sessionStorage.getItem('patientData'));
+
+            if (!clinicalResult) {
+                alert('No analysis data found. Please complete assessment first.');
+                window.location.href = '/patient_details';
+                return;
+            }
+
+            await loadTreatmentRecommendations(clinicalResult, patientData);
+        });
+
+        async function loadTreatmentRecommendations(clinicalResult, patientData) {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('treatmentContent');
+
+            try {
+                const requestData = {
+                    prediction: clinicalResult.prediction,
+                    cause_analysis: clinicalResult.cause_analysis,
+                    stroke_type: 'ischemic_stroke'
+                };
+
+                const response = await fetch('/api/recommend_treatment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayTreatmentPlan(data.treatment_plan, clinicalResult.prediction);
+                    displayPreventionPlan(data.prevention_plan);
+                    
+                    // Show emergency alert if stroke detected or high risk
+                    if (clinicalResult.prediction.prediction === 1 || 
+                        clinicalResult.cause_analysis.risk_level === 'Critical' || 
+                        clinicalResult.cause_analysis.risk_level === 'High') {
+                        displayEmergencyProtocol(data.emergency_protocol);
+                    }
+
+                    // Store for report generation
+                    sessionStorage.setItem('treatmentPlan', JSON.stringify(data));
+                } else {
+                    alert('Error loading recommendations: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                content.style.display = 'block';
+            }
+        }
+
+        function displayTreatmentPlan(plan, prediction) {
+            // Medications
+            const medList = document.getElementById('medicationsList');
+            if (plan.medications && plan.medications.length > 0) {
+                medList.innerHTML = plan.medications.slice(0, 5).map(med => 
+                    `<li><i class="fas fa-check"></i> ${med}</li>`
+                ).join('');
+            } else {
+                medList.innerHTML = '<li><i class="fas fa-info-circle"></i> No specific medications recommended at this time. Consult your physician for personalized medication advice.</li>';
+            }
+
+            // Lifestyle
+            const lifestyleList = document.getElementById('lifestyleList');
+            if (plan.lifestyle_modifications && plan.lifestyle_modifications.length > 0) {
+                lifestyleList.innerHTML = plan.lifestyle_modifications.slice(0, 8).map(item => 
+                    `<li><i class="fas fa-check"></i> ${item}</li>`
+                ).join('');
+            } else {
+                lifestyleList.innerHTML = '<li><i class="fas fa-info-circle"></i> No specific lifestyle changes recommended.</li>';
+            }
+
+            // Monitoring
+            const monitoringList = document.getElementById('monitoringList');
+            if (plan.monitoring && plan.monitoring.length > 0) {
+                monitoringList.innerHTML = plan.monitoring.map(item => 
+                    `<li><i class="fas fa-check"></i> ${item}</li>`
+                ).join('');
+            } else {
+                monitoringList.innerHTML = '<li><i class="fas fa-info-circle"></i> Regular health check-ups recommended.</li>';
+            }
+
+            // Follow-up
+            const followupList = document.getElementById('followupList');
+            if (plan.follow_up && plan.follow_up.length > 0) {
+                followupList.innerHTML = plan.follow_up.map(item => 
+                    `<li><i class="fas fa-check"></i> ${item}</li>`
+                ).join('');
+            } else {
+                followupList.innerHTML = '<li><i class="fas fa-info-circle"></i> Follow-up with primary care physician as needed.</li>';
+            }
+
+            // Rehabilitation (if applicable)
+            if (plan.rehabilitation && plan.rehabilitation.length > 0) {
+                const rehabCard = document.getElementById('rehabilitationCard');
+                const rehabList = document.getElementById('rehabilitationList');
+                rehabCard.style.display = 'block';
+                rehabList.innerHTML = plan.rehabilitation.map(item => 
+                    `<li><i class="fas fa-check"></i> ${item}</li>`
+                ).join('');
+            }
+        }
+
+        function displayEmergencyProtocol(protocol) {
+            const emergencyAlert = document.getElementById('emergencyAlert');
+            const immediateActions = document.getElementById('immediateActions');
+
+            emergencyAlert.style.display = 'block';
+            
+            immediateActions.innerHTML = `
+                <h3>Critical Actions:</h3>
+                <ul class="emergency-list">
+                    ${protocol.critical_actions.map(action => 
+                        `<li><i class="fas fa-exclamation-triangle"></i> ${action}</li>`
+                    ).join('')}
+                </ul>
+            `;
+        }
+
+        function displayPreventionPlan(plan) {
+            // Diet Increase
+            const dietIncrease = document.getElementById('dietIncrease');
+            dietIncrease.innerHTML = plan.dietary_recommendations.increase.slice(0, 7).map(item => 
+                `<li><i class="fas fa-plus-circle"></i> ${item}</li>`
+            ).join('');
+
+            // Diet Decrease
+            const dietDecrease = document.getElementById('dietDecrease');
+            dietDecrease.innerHTML = plan.dietary_recommendations.decrease.slice(0, 7).map(item => 
+                `<li><i class="fas fa-minus-circle"></i> ${item}</li>`
+            ).join('');
+
+            // Aerobic Exercise
+            const aerobicEx = document.getElementById('aerobicExercise');
+            aerobicEx.innerHTML = plan.exercise_plan.aerobic.map(item => 
+                `<li><i class="fas fa-running"></i> ${item}</li>`
+            ).join('');
+
+            // Strength Exercise
+            const strengthEx = document.getElementById('strengthExercise');
+            strengthEx.innerHTML = plan.exercise_plan.strength.map(item => 
+                `<li><i class="fas fa-dumbbell"></i> ${item}</li>`
+            ).join('');
+
+            // Stress Management
+            const stressMgmt = document.getElementById('stressManagement');
+            stressMgmt.innerHTML = plan.stress_management.map(item => 
+                `<li><i class="fas fa-spa"></i> ${item}</li>`
+            ).join('');
+        }
+
+        function downloadTreatmentPlan() {
+            const treatmentData = sessionStorage.getItem('treatmentPlan');
+            const blob = new Blob([treatmentData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'treatment_plan.json';
+            a.click();
+        }
+
+        async function generateFullReport() {
+            const clinicalResult = JSON.parse(sessionStorage.getItem('clinicalResult'));
+            const patientData = JSON.parse(sessionStorage.getItem('patientData'));
+            const treatmentPlan = JSON.parse(sessionStorage.getItem('treatmentPlan'));
+
+            const reportData = {
+                patient_name: patientData.patientName,
+                prediction: clinicalResult.prediction,
+                cause_analysis: clinicalResult.cause_analysis,
+                treatment_plan: treatmentPlan.treatment_plan
+            };
+
+            try {
+                const response = await fetch('/api/generate_report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reportData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = data.download_url;
+                } else {
+                    alert('Error generating report: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cause Analysis - Stroke Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>Stroke Prediction System</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/upload_scan">Scan Analysis</a></li>
+                <li><a href="/patient_details">Clinical Analysis</a></li>
+                <li><a href="/model_comparison">Model Comparison</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fas fa-search"></i> Risk Factor Analysis</h1>
+                <p>Comprehensive analysis of stroke risk factors and causes</p>
+            </div>
+
+            <!-- Patient Summary -->
+            <div class="patient-summary" id="patientSummary">
+                <h3><i class="fas fa-user"></i> Patient Information</h3>
+                <div class="summary-grid" id="summaryGrid">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Risk Score Card -->
+            <div class="risk-score-card" id="riskScoreCard">
+                <div class="risk-score-header">
+                    <h2>Overall Risk Assessment</h2>
+                </div>
+                <div class="risk-score-body">
+                    <div class="risk-gauge">
+                        <svg viewBox="0 0 200 120">
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" 
+                                  fill="none" stroke="#e0e0e0" stroke-width="20"/>
+                            <path id="riskGaugeFill" d="M 20 100 A 80 80 0 0 1 180 100" 
+                                  fill="none" stroke="#4CAF50" stroke-width="20" 
+                                  stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                            <text x="100" y="90" text-anchor="middle" 
+                                  font-size="32" font-weight="bold" id="riskScoreText">0</text>
+                            <text x="100" y="110" text-anchor="middle" 
+                                  font-size="14" fill="#666">Risk Score</text>
+                        </svg>
+                    </div>
+                    <div class="risk-level-info">
+                        <h3 id="riskLevel">Risk Level</h3>
+                        <p id="riskDescription">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Results -->
+            <div class="prediction-results" id="predictionResults">
+                <h3><i class="fas fa-chart-pie"></i> ML Model Predictions</h3>
+                <div class="prediction-cards">
+                    <div class="pred-card">
+                        <h4>Stroke Risk</h4>
+                        <p class="pred-value" id="strokeRisk">-</p>
+                        <div class="pred-meter">
+                            <div class="pred-bar" id="strokeRiskBar"></div>
+                        </div>
+                        <p class="pred-prob" id="strokeProbability">0%</p>
+                    </div>
+                    <div class="pred-card">
+                        <h4>Model Used</h4>
+                        <p class="pred-value" id="modelUsed">Random Forest</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Factors Analysis -->
+            <div class="risk-factors-section" id="riskFactorsSection">
+                <h3><i class="fas fa-exclamation-circle"></i> Identified Risk Factors</h3>
+                <div class="risk-factors-grid" id="riskFactorsGrid">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Detailed Breakdown -->
+            <div class="breakdown-section">
+                <h3><i class="fas fa-list"></i> Detailed Factor Breakdown</h3>
+                <div class="breakdown-table-container">
+                    <table class="breakdown-table" id="breakdownTable">
+                        <thead>
+                            <tr>
+                                <th>Risk Factor</th>
+                                <th>Status</th>
+                                <th>Value</th>
+                                <th>Impact Level</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="breakdownTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="proceedToTreatment()">
+                    <i class="fas fa-pills"></i> View Treatment Recommendations
+                </button>
+                <button class="btn btn-secondary" onclick="generateReport()">
+                    <i class="fas fa-file-pdf"></i> Generate Full Report
+                </button>
+                <button class="btn btn-info" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Analysis
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Brain Stroke Prediction System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Load data from session storage
+        window.addEventListener('DOMContentLoaded', () => {
+            const clinicalResult = JSON.parse(sessionStorage.getItem('clinicalResult'));
+            const patientData = JSON.parse(sessionStorage.getItem('patientData'));
+
+            if (!clinicalResult || !patientData) {
+                alert('No data found. Please complete the clinical assessment first.');
+                window.location.href = '/patient_details';
+                return;
+            }
+
+            displayPatientSummary(patientData);
+            displayRiskScore(clinicalResult.cause_analysis);
+            displayPrediction(clinicalResult.prediction);
+            displayRiskFactors(clinicalResult.cause_analysis.causes);
+        });
+
+        function displayPatientSummary(data) {
+            const summaryGrid = document.getElementById('summaryGrid');
+            summaryGrid.innerHTML = `
+                <div class="summary-item">
+                    <span class="summary-label">Name:</span>
+                    <span class="summary-value">${data.patientName || 'N/A'}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Age:</span>
+                    <span class="summary-value">${data.age} years</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Gender:</span>
+                    <span class="summary-value">${data.gender}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">BMI:</span>
+                    <span class="summary-value">${data.bmi}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Glucose:</span>
+                    <span class="summary-value">${data.avg_glucose_level} mg/dL</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Hypertension:</span>
+                    <span class="summary-value">${data.hypertension == 1 ? 'Yes' : 'No'}</span>
+                </div>
+            `;
+        }
+
+        function displayRiskScore(analysis) {
+            const score = analysis.risk_score;
+            const level = analysis.risk_level;
+            const color = analysis.risk_color;
+
+            // Update gauge
+            const gaugeFill = document.getElementById('riskGaugeFill');
+            const scoreText = document.getElementById('riskScoreText');
+            const riskLevel = document.getElementById('riskLevel');
+            const riskDescription = document.getElementById('riskDescription');
+
+            // Animate gauge
+            const offset = 251.2 - (251.2 * score / 100);
+            gaugeFill.style.strokeDashoffset = offset;
+            gaugeFill.style.stroke = getColorForRisk(color);
+
+            scoreText.textContent = score;
+            riskLevel.textContent = level + ' Risk';
+            riskLevel.style.color = getColorForRisk(color);
+
+            const descriptions = {
+                'Low': 'Your risk factors are well-controlled. Continue healthy lifestyle.',
+                'Moderate': 'Some risk factors identified. Lifestyle modifications recommended.',
+                'High': 'Multiple risk factors detected. Medical consultation advised.',
+                'Critical': 'Urgent medical attention recommended. Multiple high-risk factors present.'
+            };
+
+            riskDescription.textContent = descriptions[level] || 'Risk assessment complete.';
+        }
+
+        function displayPrediction(prediction) {
+            const strokeRisk = document.getElementById('strokeRisk');
+            const strokeRiskBar = document.getElementById('strokeRiskBar');
+            const strokeProbability = document.getElementById('strokeProbability');
+            const modelUsed = document.getElementById('modelUsed');
+
+            strokeRisk.textContent = prediction.stroke_risk;
+            strokeRisk.className = 'pred-value ' + (prediction.prediction === 1 ? 'risk-high' : 'risk-low');
+
+            const probability = prediction.probability.stroke;
+            strokeRiskBar.style.width = probability + '%';
+            strokeRiskBar.style.backgroundColor = probability > 50 ? '#f44336' : '#4CAF50';
+            strokeProbability.textContent = probability + '% probability';
+
+            modelUsed.textContent = prediction.model_used || 'Random Forest';
+        }
+
+        function displayRiskFactors(causes) {
+            const riskFactorsGrid = document.getElementById('riskFactorsGrid');
+            const breakdownTableBody = document.getElementById('breakdownTableBody');
+
+            if (!causes || causes.length === 0) {
+                riskFactorsGrid.innerHTML = '<p>No significant risk factors identified.</p>';
+                return;
+            }
+
+            // Grid display
+            let gridHTML = '';
+            causes.forEach(cause => {
+                const impactClass = getImpactClass(cause.impact);
+                gridHTML += `
+                    <div class="risk-factor-card ${impactClass}">
+                        <div class="factor-icon">
+                            <i class="fas ${getFactorIcon(cause.factor)}"></i>
+                        </div>
+                        <h4>${cause.factor}</h4>
+                        <p class="factor-status">${cause.status}</p>
+                        <span class="impact-badge ${impactClass}">${cause.impact} Impact</span>
+                    </div>
+                `;
+            });
+            riskFactorsGrid.innerHTML = gridHTML;
+
+            // Table display
+            let tableHTML = '';
+            causes.forEach(cause => {
+                const impactClass = getImpactClass(cause.impact);
+                tableHTML += `
+                    <tr>
+                        <td><strong>${cause.factor}</strong></td>
+                        <td><span class="status-badge ${impactClass}">${cause.status}</span></td>
+                        <td>${cause.value}</td>
+                        <td><span class="impact-badge ${impactClass}">${cause.impact}</span></td>
+                        <td>${cause.description}</td>
+                    </tr>
+                `;
+            });
+            breakdownTableBody.innerHTML = tableHTML;
+        }
+
+        function getColorForRisk(color) {
+            const colors = {
+                'green': '#4CAF50',
+                'yellow': '#FFC107',
+                'orange': '#FF9800',
+                'red': '#f44336'
+            };
+            return colors[color] || '#4CAF50';
+        }
+
+        function getImpactClass(impact) {
+            const impacts = {
+                'High': 'impact-high',
+                'Medium': 'impact-medium',
+                'Low': 'impact-low'
+            };
+            return impacts[impact] || 'impact-low';
+        }
+
+        function getFactorIcon(factor) {
+            const icons = {
+                'Age': 'fa-calendar-alt',
+                'Hypertension': 'fa-heart',
+                'Heart Disease': 'fa-heartbeat',
+                'High Blood Glucose': 'fa-tint',
+                'Blood Glucose': 'fa-tint',
+                'Obesity': 'fa-weight',
+                'Overweight': 'fa-weight',
+                'Smoking': 'fa-smoking',
+                'Smoking History': 'fa-smoking-ban'
+            };
+            return icons[factor] || 'fa-exclamation-triangle';
+        }
+
+        function proceedToTreatment() {
+            window.location.href = '/treatment';
+        }
+
+        async function generateReport() {
+            const clinicalResult = JSON.parse(sessionStorage.getItem('clinicalResult'));
+            const patientData = JSON.parse(sessionStorage.getItem('patientData'));
+
+            const reportData = {
+                patient_name: patientData.patientName,
+                prediction: clinicalResult.prediction,
+                cause_analysis: clinicalResult.cause_analysis,
+                treatment_plan: {}
+            };
+
+            try {
+                const response = await fetch('/api/generate_report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reportData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = data.download_url;
+                } else {
+                    alert('Error generating report: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

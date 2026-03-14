@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Stroke Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>Stroke Prediction System</span>
+            </div>
+<ul class="nav-menu">
+<li><a href="/">Home</a></li>
+<li><a href="/upload_scan">Scan Analysis</a></li>
+<li><a href="/patient_details">Clinical Analysis</a></li>
+<li><a href="/model_comparison">Model Comparison</a></li>
+</ul>
+</div>
+</nav>
+<!-- Main Content -->
+<section class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-chart-bar"></i> Complete Analysis Results</h1>
+            <p>Comprehensive stroke risk assessment and recommendations</p>
+        </div>
+
+        <div class="results-summary">
+            <div class="summary-card">
+                <h3>Image Analysis</h3>
+                <p id="imageResult">-</p>
+            </div>
+            <div class="summary-card">
+                <h3>Clinical Risk</h3>
+                <p id="clinicalRisk">-</p>
+            </div>
+            <div class="summary-card">
+                <h3>Risk Score</h3>
+                <p id="riskScore">-</p>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="window.location.href='/treatment'">
+                <i class="fas fa-pills"></i> View Treatment Plan
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='/'">
+                <i class="fas fa-home"></i> New Analysis
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2024 Brain Stroke Prediction System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

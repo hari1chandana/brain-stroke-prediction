@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Brain Scan - Stroke Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>Stroke Prediction System</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/upload_scan" class="active">Scan Analysis</a></li>
+                <li><a href="/patient_details">Clinical Analysis</a></li>
+                <li><a href="/model_comparison">Model Comparison</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fas fa-image"></i> Brain Scan Analysis</h1>
+                <p>Upload MRI or CT scan for AI-powered stroke detection</p>
+            </div>
+
+            <div class="upload-container">
+                <div class="upload-box">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Drag & Drop Brain Scan</h3>
+                        <p>or click to browse</p>
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <button class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                            <i class="fas fa-folder-open"></i> Choose File
+                        </button>
+                    </div>
+
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <h3>Selected Image:</h3>
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="btn btn-danger" onclick="removeImage()">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+
+                <div class="upload-info">
+                    <h3><i class="fas fa-info-circle"></i> Upload Guidelines</h3>
+                    <ul>
+                        <li>Supported formats: JPG, PNG, JPEG</li>
+                        <li>Maximum file size: 16 MB</li>
+                        <li>Best results with high-quality scans</li>
+                        <li>Brain MRI or CT scan images preferred</li>
+                        <li>Ensure proper lighting and clarity</li>
+                    </ul>
+
+                    <div class="sample-images">
+                        <h4>Sample Images:</h4>
+                        <div class="sample-grid">
+                            <div class="sample-item">
+                                <div class="sample-placeholder">
+                                    <i class="fas fa-brain"></i>
+                                    <span>Normal Scan</span>
+                                </div>
+                            </div>
+                            <div class="sample-item">
+                                <div class="sample-placeholder">
+                                    <i class="fas fa-brain"></i>
+                                    <span>Stroke Detected</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-success btn-lg" id="predictBtn" onclick="predictStroke()" disabled>
+                    <i class="fas fa-brain"></i> Analyze Scan
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing brain scan... Please wait</p>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-container" id="resultsContainer" style="display: none;">
+                <h2><i class="fas fa-chart-bar"></i> Analysis Results</h2>
+                
+                <div class="result-card">
+                    <div class="result-header" id="resultHeader">
+                        <i class="fas fa-check-circle"></i>
+                        <h3 id="resultTitle">Prediction Result</h3>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-metric">
+                            <span class="metric-label">Detection:</span>
+                            <span class="metric-value" id="detectionResult">-</span>
+                        </div>
+                        <div class="result-metric">
+                            <span class="metric-label">Confidence:</span>
+                            <span class="metric-value" id="confidenceValue">-</span>
+                        </div>
+                        
+                        <div class="probability-bars">
+                            <div class="prob-item">
+                                <label>Stroke Probability:</label>
+                                <div class="progress-bar">
+                                    <div class="progress-fill stroke-prob" id="strokeProb" style="width: 0%"></div>
+                                </div>
+                                <span id="strokeProbText">0%</span>
+                            </div>
+                            <div class="prob-item">
+                                <label>Normal Probability:</label>
+                                <div class="progress-bar">
+                                    <div class="progress-fill normal-prob" id="normalProb" style="width: 0%"></div>
+                                </div>
+                                <span id="normalProbText">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Next Steps:</h3>
+                    <a href="/patient_details" class="btn btn-primary">
+                        <i class="fas fa-user-md"></i> Continue to Clinical Analysis
+                    </a>
+                    <button class="btn btn-secondary" onclick="downloadReport()">
+                        <i class="fas fa-download"></i> Download Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Brain Stroke Prediction System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        let selectedFile = null;
+
+        // File input handling
+        const imageInput = document.getElementById('imageInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const predictBtn = document.getElementById('predictBtn');
+
+        imageInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        function handleFileSelect() {
+            const file = imageInput.files[0];
+            if (file) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    uploadArea.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                    predictBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            selectedFile = null;
+            imageInput.value = '';
+            uploadArea.style.display = 'flex';
+            imagePreview.style.display = 'none';
+            predictBtn.disabled = true;
+            document.getElementById('resultsContainer').style.display = 'none';
+        }
+
+        async function predictStroke() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            loading.style.display = 'block';
+            resultsContainer.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const response = await fetch('/api/predict_image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                    // Store result for next page
+                    sessionStorage.setItem('imageResult', JSON.stringify(data));
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error making prediction: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultHeader = document.getElementById('resultHeader');
+            const detectionResult = document.getElementById('detectionResult');
+            const confidenceValue = document.getElementById('confidenceValue');
+            const strokeProb = document.getElementById('strokeProb');
+            const normalProb = document.getElementById('normalProb');
+            const strokeProbText = document.getElementById('strokeProbText');
+            const normalProbText = document.getElementById('normalProbText');
+
+            // Set result
+            detectionResult.textContent = data.result;
+            confidenceValue.textContent = (data.confidence * 100).toFixed(2) + '%';
+
+            // Set probabilities
+            strokeProb.style.width = data.stroke_probability + '%';
+            normalProb.style.width = data.normal_probability + '%';
+            strokeProbText.textContent = data.stroke_probability + '%';
+            normalProbText.textContent = data.normal_probability + '%';
+
+            // Color code based on result
+            if (data.has_stroke) {
+                resultHeader.classList.add('result-danger');
+                resultHeader.innerHTML = '<i class="fas fa-exclamation-triangle"></i><h3>Stroke Detected</h3>';
+            } else {
+                resultHeader.classList.add('result-success');
+                resultHeader.innerHTML = '<i class="fas fa-check-circle"></i><h3>No Stroke Detected</h3>';
+            }
+
+            resultsContainer.style.display = 'block';
+        }
+
+        function downloadReport() {
+            const data = sessionStorage.getItem('imageResult');
+            if (data) {
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'stroke_prediction_report.json';
+                a.click();
+            }
+        }
+    </script>
+</body>
+</html>
